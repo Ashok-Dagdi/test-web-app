@@ -1,0 +1,24 @@
+/* Custom overrides */
+.swiper-container {
+    width: 100%;
+    height: 100%;
+}
+
+.swiper-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+body {
+    scroll-behavior: smooth;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+
+    .swiper-button-next,
+    .swiper-button-prev {
+        display: none;
+    }
+}

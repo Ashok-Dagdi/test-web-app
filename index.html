@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Shopify</title>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <!-- Swiper.js -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- Alpine.js -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/styles.css" />
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navigation -->
+    <header x-data="navigation" class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-indigo-600">MiniShop</h1>
+            <nav class="hidden md:flex space-x-8">
+                <template x-for="link in navLinks" :key="link.label">
+                    <a :href="link.url" class="hover:text-indigo-600 transition" x-text="link.label"></a>
+                </template>
+            </nav>
+            <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-xl">☰</button>
+            <div x-show="mobileMenuOpen" @click.outside="mobileMenuOpen = false"
+                class="absolute top-16 right-4 bg-white shadow-lg rounded-md p-4 md:hidden w-48 transition-all"
+                x-transition>
+                <template x-for="link in navLinks" :key="link.label">
+                    <a :href="link.url" class="block py-2 hover:text-indigo-600" x-text="link.label"></a>
+                </template>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Slider -->
+    <section class="swiper-container h-96 md:h-screen-80">
+        <div class="swiper-wrapper"></div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+    </section>
+
+    <!-- Search Bar -->
+    <section class="container mx-auto px-4 py-8">
+        <input type="text" id="searchInput" placeholder="Search products..."
+            class="w-full md:w-1/3 mx-auto p-3 border border-gray-300 rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            x-data x-model="$store.products.searchTerm" @input="$store.products.filterProducts()" />
+    </section>
+
+    <!-- Products -->
+    <section id="products" class="container mx-auto px-4 py-12">
+        <h2 class="text-3xl font-bold text-center mb-10">Our Products</h2>
+        <div id="products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="bg-gray-100 py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold mb-4">Contact Us</h2>
+            <p class="text-lg">Have questions? Reach out at hello@minishop.com</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6 text-center">
+        <p>&copy; <span x-text="new Date().getFullYear()"></span> MiniShop. All rights reserved.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/js/main.js"></script>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('navigation', () => ({
+                navLinks: [],
+                mobileMenuOpen: false,
+                async init() {
+                    const res = await fetch('/data/navigation.json');
+                    this.navLinks = await res.json();
+                }
+            }));
+
+            Alpine.store('products', {
+                allProducts: [],
+                filteredProducts: [],
+                searchTerm: '',
+                async init() {
+                    const res = await fetch('/data/products.json');
+                    this.allProducts = await res.json();
+                    this.filteredProducts = this.allProducts;
+                },
+                filterProducts() {
+                    const term = this.searchTerm.toLowerCase();
+                    this.filteredProducts = this.allProducts.filter(p =>
+                        p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term)
+                    );
+                    this.renderProducts();
+                },
+                renderProducts() {
+                    const container = document.getElementById('products-container');
+                    container.innerHTML = this.filteredProducts.map(product => `
+            <div class="bg-white rounded-lg overflow-hidden shadow-lg transform hover:scale-105 transition duration-300 animate__animated animate__fadeInUp">
+              <img src="${product.image}" alt="${product.name}" class="w-full h-48 object-cover">
+              <div class="p-5">
+                <h3 class="text-xl font-semibold">${product.name}</h3>
+                <p class="text-gray-600 mt-2">${product.description}</p>
+                <p class="text-indigo-600 font-bold text-lg mt-4">$${product.price.toFixed(2)}</p>
+              </div>
+            </div>
+          `).join('');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

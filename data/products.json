@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "name": "Wireless Earbuds",
+        "price": 59.99,
+        "description": "High-quality wireless earbuds with noise cancellation.",
+        "image": "https://i.pcmag.com/imagery/reviews/029AXz1QYrJf3k1USrnO31a-1.fit_lim.size_919x518.v1730219730.jpg"
+    },
+    {
+        "id": 2,
+        "name": "Smart Watch",
+        "price": 129.99,
+        "description": "Track fitness, calls, and messages with this sleek smartwatch.",
+        "image": "assets/images/product2.jpg"
+    },
+    {
+        "id": 3,
+        "name": "Bluetooth Speaker",
+        "price": 79.99,
+        "description": "Waterproof speaker with 20-hour battery life.",
+        "image": "assets/images/product3.jpg"
+    }
+]

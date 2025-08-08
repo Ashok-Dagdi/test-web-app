@@ -1,0 +1,14 @@
+[
+    {
+        "label": "Home",
+        "url": "index.html"
+    },
+    {
+        "label": "Products",
+        "url": "#products"
+    },
+    {
+        "label": "Contact",
+        "url": "#contact"
+    }
+]
